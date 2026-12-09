@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es-AR" data-theme="dark" data-phase="focus">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario &amp; Pomodoro Studio</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 1.5"></path>
+            <path d="M9 2h6"></path>
+            <path d="M12 2v3"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Calendario &amp; Pomodoro</h1>
+          <p id="today-subtitle" class="brand-subtitle"></p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="today-pill" id="header-focus-pill" title="Pomodoros completados hoy">
+          <span class="pill-dot" aria-hidden="true"></span>
+          <span id="header-pomo-count">0 pomodoros hoy</span>
+        </div>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Cambiar tema" title="Cambiar entre modo oscuro y claro">
+          <span id="theme-icon" aria-hidden="true"></span>
+          <span id="theme-label" class="btn-label">Claro</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- LEFT PANEL: CALENDAR + DAY AGENDA -->
+      <section class="panel calendar-panel" aria-label="Calendario mensual y agenda del día">
+        <div class="panel-header calendar-header">
+          <div class="month-heading">
+            <h2 id="month-title">Diciembre 2026</h2>
+            <span id="month-summary" class="muted-chip"></span>
+          </div>
+          <div class="calendar-nav" role="group" aria-label="Navegación del calendario">
+            <button type="button" id="prev-month-btn" class="nav-btn" aria-label="Mes anterior" title="Mes anterior">‹</button>
+            <button type="button" id="today-btn" class="nav-btn nav-btn-today">Hoy</button>
+            <button type="button" id="next-month-btn" class="nav-btn" aria-label="Mes siguiente" title="Mes siguiente">›</button>
+          </div>
+        </div>
+
+        <div class="weekday-row" id="weekday-row" aria-hidden="true"></div>
+        <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Días del mes"></div>
+
+        <div class="agenda-section">
+          <div class="agenda-header">
+            <div>
+              <h3 id="selected-date-title">Hoy</h3>
+              <p id="selected-date-meta" class="agenda-meta"></p>
+            </div>
+          </div>
+
+          <form id="event-form" class="event-form" autocomplete="off">
+            <input
+              type="text"
+              id="event-title-input"
+              class="input input-title"
+              placeholder="Agregar tarea o evento para este día..."
+              maxlength="120"
+              required
+              aria-label="Título de la tarea o evento"
+            />
+            <input
+              type="time"
+              id="event-time-input"
+              class="input input-time"
+              aria-label="Hora opcional"
+              title="Hora opcional (24h)"
+            />
+            <div class="color-picker" id="event-color-picker" role="radiogroup" aria-label="Color de etiqueta">
+              <button type="button" class="color-dot is-selected" data-color="coral" aria-label="Coral" aria-checked="true" role="radio"></button>
+              <button type="button" class="color-dot" data-color="emerald" aria-label="Esmeralda" aria-checked="false" role="radio"></button>
+              <button type="button" class="color-dot" data-color="indigo" aria-label="Índigo" aria-checked="false" role="radio"></button>
+              <button type="button" class="color-dot" data-color="amber" aria-label="Ámbar" aria-checked="false" role="radio"></button>
+              <button type="button" class="color-dot" data-color="sky" aria-label="Celeste" aria-checked="false" role="radio"></button>
+            </div>
+            <button type="submit" class="btn btn-primary btn-add">Agregar</button>
+          </form>
+
+          <ul id="event-list" class="event-list" aria-label="Tareas y eventos del día seleccionado"></ul>
+
+          <div id="day-logs-wrapper" class="day-logs" hidden>
+            <div class="day-logs-header">
+              <span>Sesiones de foco registradas</span>
+              <span id="day-logs-total" class="muted-chip"></span>
+            </div>
+            <ul id="day-logs-list" class="day-logs-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: POMODORO FOCUS STUDIO -->
+      <aside class="panel pomodoro-panel" aria-label="Estudio Pomodoro">
+        <div class="panel-header pomodoro-header">
+          <div>
+            <h2>Pomodoro Studio</h2>
+            <p id="phase-badge" class="phase-subtitle">Sesión de foco</p>
+          </div>
+          <button type="button" id="settings-toggle-btn" class="icon-btn" aria-expanded="false" aria-controls="settings-drawer" title="Configurar duraciones y sonido">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>Ajustes</span>
+          </button>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="Modo de Pomodoro">
+          <button type="button" class="mode-tab is-active" data-mode="focus" role="tab" aria-selected="true">Foco</button>
+          <button type="button" class="mode-tab" data-mode="shortBreak" role="tab" aria-selected="false">Corto</button>
+          <button type="button" class="mode-tab" data-mode="longBreak" role="tab" aria-selected="false">Largo</button>
+        </div>
+
+        <div id="pinned-task-bar" class="pinned-task-bar">
+          <span class="pinned-label">Enfocando en:</span>
+          <span id="pinned-task-title" class="pinned-title is-empty">Elegí una tarea del calendario o iniciá libre</span>
+          <button type="button" id="unpin-task-btn" class="unpin-btn" hidden aria-label="Quitar tarea fijada" title="Quitar tarea fijada">×</button>
+        </div>
+
+        <div class="timer-stage">
+          <div class="timer-ring-wrap">
+            <svg class="timer-svg" viewBox="0 0 260 260" aria-hidden="true">
+              <circle class="ring-track" cx="130" cy="130" r="114"></circle>
+              <circle class="ring-progress" id="ring-progress" cx="130" cy="130" r="114"></circle>
+            </svg>
+            <div class="timer-center">
+              <div id="timer-display" class="timer-digits" aria-live="off">25:00</div>
+              <div id="timer-status-text" class="timer-status">Listo para empezar</div>
+              <div id="cycle-dots" class="cycle-dots" aria-label="Progreso del ciclo de 4 sesiones"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timer-controls">
+          <button type="button" id="reset-btn" class="btn btn-ghost" title="Reiniciar fase (R)">Reiniciar</button>
+          <button type="button" id="start-pause-btn" class="btn btn-accent btn-main" title="Iniciar o pausar (Espacio)">Iniciar</button>
+          <button type="button" id="skip-btn" class="btn btn-ghost" title="Saltar a la siguiente fase (S)">Saltar</button>
+        </div>
+
+        <div id="settings-drawer" class="settings-drawer" hidden>
+          <div class="settings-grid">
+            <label class="field">
+              <span>Foco (min)</span>
+              <input type="number" id="setting-focus" class="input" min="1" max="90" value="25" />
+            </label>
+            <label class="field">
+              <span>Corto (min)</span>
+              <input type="number" id="setting-short" class="input" min="1" max="90" value="5" />
+            </label>
+            <label class="field">
+              <span>Largo (min)</span>
+              <input type="number" id="setting-long" class="input" min="1" max="90" value="15" />
+            </label>
+          </div>
+          <div class="settings-toggles">
+            <label class="toggle-row">
+              <span>Auto-iniciar siguiente fase</span>
+              <input type="checkbox" id="setting-autostart" />
+            </label>
+            <label class="toggle-row">
+              <span>Sonido al finalizar</span>
+              <input type="checkbox" id="setting-sound" checked />
+            </label>
+            <label class="toggle-row">
+              <span>Notificaciones del navegador</span>
+              <input type="checkbox" id="setting-notifications" />
+            </label>
+          </div>
+          <div class="settings-footer">
+            <button type="button" id="test-sound-btn" class="btn btn-ghost btn-sm">Probar sonido</button>
+          </div>
+        </div>
+
+        <div class="stats-strip" aria-label="Estadísticas de foco de hoy">
+          <div class="stat-card">
+            <span class="stat-label">Pomodoros hoy</span>
+            <strong id="stat-pomodoros-today" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Minutos de foco</span>
+            <strong id="stat-minutes-today" class="stat-value">0 min</strong>
+          </div>
+        </div>
+
+        <div class="shortcuts-bar" aria-label="Atajos de teclado">
+          <span><kbd>Espacio</kbd> Iniciar/Pausar</span>
+          <span><kbd>R</kbd> Reiniciar</span>
+          <span><kbd>S</kbd> Saltar</span>
+          <span><kbd>1</kbd>–<kbd>3</kbd> Modos</span>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

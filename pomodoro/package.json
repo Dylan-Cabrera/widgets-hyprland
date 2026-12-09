@@ -1,0 +1,13 @@
+{
+  "name": "calendario-pomodoro-studio",
+  "version": "1.0.0",
+  "description": "Calendario mensual interactivo + Pomodoro Focus Studio lado a lado, offline y sin dependencias.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

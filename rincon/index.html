@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rincón — Al lado del Pomodoro</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="src/state.js" defer></script>
+  <script src="src/sky.js" defer></script>
+  <script src="src/audio.js" defer></script>
+  <script src="src/scene.js" defer></script>
+  <script src="src/app.js" defer></script>
+</head>
+<body data-mode="foco">
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1>Rincón</h1>
+          <p class="subtitle">al lado del pomodoro</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="mode-switch" role="group" aria-label="Modo">
+          <button type="button" id="btn-mode-foco" class="mode-btn is-active" aria-pressed="true">Foco</button>
+          <button type="button" id="btn-mode-recreo" class="mode-btn" aria-pressed="false">Recreo</button>
+        </div>
+
+        <button type="button" id="btn-audio-toggle" class="play-btn" aria-pressed="false" title="Reproducir o pausar sonido (Espacio)">
+          <span class="play-icon" id="play-icon" aria-hidden="true">▶</span>
+          <span id="play-label">Sonido</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stage-card" aria-label="Escena interactiva del escritorio">
+        <div class="canvas-wrap">
+          <canvas id="scene-canvas" width="640" height="400" role="img" aria-label="Ventana con cielo dinámico, lluvia, lámpara de escritorio, mate con vapor, gato durmiendo y planta de foco"></canvas>
+          <div class="plant-pill" id="plant-pill" title="Tu planta crece despacio mientras dejás Rincón abierto en modo Foco">
+            <span class="plant-dot" aria-hidden="true"></span>
+            <span id="plant-stage-name">Semilla</span>
+          </div>
+        </div>
+        <p class="scene-hint" id="scene-hint">Tocá el mate, el gato, la lámpara o la ventana.</p>
+      </section>
+
+      <section class="panel recreo-panel" id="recreo-panel" hidden aria-label="Modo Recreo">
+        <div class="recreo-grid">
+          <div class="breath-box">
+            <div class="section-head">
+              <h2>Respiración 4-7-8</h2>
+              <button type="button" id="btn-breath-toggle" class="ghost-btn">Empezar</button>
+            </div>
+            <div class="breath-stage">
+              <div class="breath-orb" id="breath-orb" aria-live="polite">
+                <span class="breath-cue" id="breath-cue">Listo</span>
+                <span class="breath-sec" id="breath-sec">4 · 7 · 8</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <div class="section-head">
+              <h2>Tarjetita de recreo</h2>
+              <button type="button" id="btn-next-card" class="ghost-btn">Otra</button>
+            </div>
+            <p class="break-card-text" id="break-card-text"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel controls-panel" aria-label="Ambiente y sonido">
+        <div class="presets-row" id="presets-row" role="group" aria-label="Climas rápidos"></div>
+
+        <div class="toolbar-row">
+          <label class="volume-control" for="master-volume">
+            <span class="control-label">Volumen</span>
+            <input type="range" id="master-volume" min="0" max="100" value="35" step="1">
+            <span class="volume-val" id="master-volume-val">35%</span>
+          </label>
+
+          <div class="quick-toggles">
+            <label class="sky-select-wrap">
+              <span class="sr-only">Cielo</span>
+              <select id="sky-mood" aria-label="Cielo">
+                <option value="auto">Cielo: Auto</option>
+                <option value="lluvia">Cielo: Lluvia</option>
+                <option value="atardecer">Cielo: Atardecer</option>
+                <option value="madrugada">Cielo: Madrugada</option>
+              </select>
+            </label>
+
+            <button type="button" id="btn-lamp" class="icon-btn is-active" aria-pressed="true" title="Prender o apagar lámpara (L)">Lámpara</button>
+            <button type="button" id="btn-mixer-toggle" class="icon-btn" aria-expanded="false" aria-controls="mixer-drawer" title="Abrir mezclador (M)">Mezcla</button>
+          </div>
+        </div>
+
+        <div class="mixer-drawer" id="mixer-drawer" hidden>
+          <div class="mixer-grid">
+            <label class="channel">
+              <span class="channel-head"><span>Lluvia</span><span id="val-rain">22%</span></span>
+              <input type="range" data-channel="rain" min="0" max="100" value="22">
+            </label>
+            <label class="channel">
+              <span class="channel-head"><span>Gotas</span><span id="val-drops">15%</span></span>
+              <input type="range" data-channel="drops" min="0" max="100" value="15">
+            </label>
+            <label class="channel">
+              <span class="channel-head"><span>Vinilo</span><span id="val-vinyl">42%</span></span>
+              <input type="range" data-channel="vinyl" min="0" max="100" value="42">
+            </label>
+            <label class="channel">
+              <span class="channel-head"><span>Acordes</span><span id="val-chords">48%</span></span>
+              <input type="range" data-channel="chords" min="0" max="100" value="48">
+            </label>
+            <label class="channel">
+              <span class="channel-head"><span>Truenos</span><span id="val-thunder">0%</span></span>
+              <input type="range" data-channel="thunder" min="0" max="100" value="0">
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="shortcuts" aria-label="Atajos de teclado">
+        <kbd>Espacio</kbd> audio · <kbd>R</kbd> recreo · <kbd>L</kbd> lámpara · <kbd>M</kbd> mezcla · <kbd>1–4</kbd> climas
+      </span>
+      <button type="button" id="btn-reset" class="link-btn">Reiniciar</button>
+    </footer>
+  </div>
+</body>
+</html>
