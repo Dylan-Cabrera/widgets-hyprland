@@ -6,25 +6,28 @@ Colección unificada de los widgets de escritorio Wayland/Hyprland hechos con `s
 
 | Carpeta | Widget | Descripción |
 |---|---|---|
-| [`constancia/`](constancia/) | **Constancia + Pokédex** | Rutinas diarias, metas, calendario mensual, rachas y premios Pokédex (`pokemon-colorscripts`) en GTK 4 + `Gtk4LayerShell` + SQLite. |
-| [`pomodoro/`](pomodoro/) | **Calendario & Pomodoro Studio** | Widget GTK 4 + `Gtk4LayerShell` (`widget.py`) y versión web offline (`index.html` / `server.js`) con calendario y temporizador Pomodoro. |
-| [`rincon/`](rincon/) | **Rincón** | Compañero cozy de escritorio en GTK 4 + `Gtk4LayerShell` (`widget.py`) y versión web offline (`index.html` / `serve.mjs`) con escena animada, mate, gato, planta y modo recreo. |
+| [`deskwidgets/`](deskwidgets/) | **Suite nativa C++20 (`deskwidgets`)** | Reescritura unificada de los 3 widgets en un único binario C++20 (GTK 4 + `gtk4-layer-shell` + Cairo + SQLite3 + `json-glib`), sin `LD_PRELOAD` ni Vulkan/GPU bloat (-77% PSS vs Python). |
+| [`constancia/`](constancia/) | **Constancia + Pokédex** | Versión Python/GTK 4 de rutinas diarias, metas, calendario mensual, rachas y premios Pokédex (`pokemon-colorscripts`). |
+| [`pomodoro/`](pomodoro/) | **Calendario & Pomodoro Studio** | Versión Python/GTK 4 (`widget.py`) y versión web offline (`index.html` / `server.js`) con calendario y temporizador Pomodoro. |
+| [`rincon/`](rincon/) | **Rincón** | Versión Python/GTK 4 (`widget.py`) y versión web offline (`index.html` / `serve.mjs`) con escena animada, mate, gato, planta y modo recreo. |
 
 ## Dependencias del sistema (al cambiar de SO)
 
-Los widgets nativos usan **Python 3 + GTK 4 + PyGObject + `gtk4-layer-shell`** (y opcionalmente `pokemon-colorscripts` para los sprites de Constancia).
+La suite nativa (`deskwidgets/`) usa **C++20 + Meson/Ninja + GTK 4 + `gtk4-layer-shell` + Cairo + SQLite3 + `json-glib`**. Los widgets legacy en `constancia/`, `pomodoro/` y `rincon/` usan **Python 3 + PyGObject**.
 
 - **Arch / CachyOS / EndeavourOS:**
   ```bash
-  sudo pacman -S python python-gobject python-cairo gtk4 gtk4-layer-shell
+  sudo pacman -S meson ninja gcc gtk4 gtk4-layer-shell cairo sqlite json-glib
+  # Opcional (solo para los widgets Python legacy):
+  sudo pacman -S python python-gobject python-cairo
   ```
 - **Fedora:**
   ```bash
-  sudo dnf install python3 python3-gobject python3-cairo gtk4 gtk4-layer-shell
+  sudo dnf install meson ninja-build gcc-c++ gtk4-devel gtk4-layer-shell-devel cairo-devel sqlite-devel json-glib-devel
   ```
 - **Debian / Ubuntu:**
   ```bash
-  sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-4.0 libgtk4-layer-shell0
+  sudo apt install meson ninja-build g++ libgtk-4-dev libgtk4-layer-shell-dev libcairo2-dev libsqlite3-dev libjson-glib-dev
   ```
 
 > **Opcional (sprites Pokédex en Constancia):** instalar [`pokemon-colorscripts`](https://gitlab.com/phoneybadger/pokemon-colorscripts) en `/usr/local/opt/pokemon-colorscripts` (o pasar `--colorscripts-dir`).
@@ -35,8 +38,14 @@ Los widgets nativos usan **Python 3 + GTK 4 + PyGObject + `gtk4-layer-shell`** (
 # 1. Instalar symlinks en ~/.local/bin (start-widgets y stop-widgets)
 ./install.sh
 
-# 2. Iniciar los 3 widgets
+# 2. Iniciar los 3 widgets con el binario nativo C++20 (compila automáticamente la primera vez)
 start-widgets
+
+# Modo ultra-ahorro (0 FPS en reposo en Rincón)
+start-widgets --eco
+
+# Fallback a los 3 procesos Python legacy
+start-widgets --python
 
 # Detenerlos
 stop-widgets
@@ -67,7 +76,12 @@ Si querés conservar tus rachas, Pokédex y estado de los widgets al cambiar de 
 ## Tests
 
 ```bash
-# Constancia
+# Suite nativa C++20 (80 assertions)
+meson setup deskwidgets/build deskwidgets --buildtype=release
+ninja -C deskwidgets/build
+meson test -C deskwidgets/build --verbose
+
+# Constancia (Python)
 PYTHONPATH=constancia/src python3 -m unittest discover -s constancia/tests -v
 
 # Pomodoro (versión web)
