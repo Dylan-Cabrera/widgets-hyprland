@@ -1,0 +1,7 @@
+-- Reemplazá los 3 hl.exec_cmd(...) de widgets Python en ~/.config/caelestia/hypr-user.lua por esta única línea:
+hl.on("hyprland.start", function()
+    hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/start-widgets")
+end)
+
+-- Opcional: modo ultra-ahorro (0 FPS en reposo en Rincón):
+-- hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/start-widgets --eco")
